@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Metric Playground: evaluation metrics for medical imaging AI</title>
+<meta name="claude:search" content="An interactive page for learning evaluation metrics in medical imaging AI. Drag patients, masks, boxes and dots and watch accuracy, Dice, HD95, mAP, MAE, SSIM, pHash and about 60 scores change live. Has examples that fool each metric, formulas, Python code, and a checker that tells you when scores contradict each other.">
+<meta name="description" content="An interactive guide to the evaluation metrics used in medical imaging AI. Covers classification, segmentation, detection, regression and image similarity, including Dice, HD95, mAP and ROC-AUC.">
+<link rel="stylesheet" href="app.css"></head><body>
+<header><h1>Metric Playground</h1><p>An interactive guide to the evaluation metrics used in medical imaging AI. <span>Change the predictions and watch the scores.</span></p>
+<nav role="tablist" aria-label="Tasks"><a role="tab" href="#classification">Classification</a><a role="tab" href="#segmentation">Segmentation</a><a role="tab" href="#detection">Detection</a><a role="tab" href="#regression">Regression</a><a role="tab" href="#similarity">Image similarity</a><a role="tab" href="#check">Check your numbers</a></nav></header>
+<main>
+<section id="p-classification" hidden><div class="seg mode" role="group" data-g="mode" aria-label="Number of classes"><button type="button" data-v="class">Two classes</button><button type="button" data-v="class3">Three classes</button></div><div id="in-class"></div><div id="in-class3" hidden></div></section>
+<section id="p-segmentation" hidden><div id="in-seg"></div></section>
+<section id="p-detection" hidden><div id="in-det"></div></section>
+<section id="p-regression" hidden><div id="in-reg"></div></section>
+<section id="p-similarity" hidden><div id="in-sim"></div></section>
+<section id="p-check" hidden><div id="in-report"></div></section>
+</main>
+<footer><p><b>This is a playground, not a lab.</b> Learn here, then use an established library for real results.</p>
+<p>Patients, masks and boxes on this page are made up. The X-rays under Image similarity are from the <a href="https://nihcc.app.box.com/v/ChestXray-NIHCC" target="_blank" rel="noopener">NIH Clinical Center chest X-ray dataset</a> (Wang et al., CVPR 2017). To read more: <a href="https://doi.org/10.1038/s41592-023-02151-z" target="_blank" rel="noopener">Metrics reloaded</a> (Maier-Hein et al., Nature Methods 2024).</p><p>Built by <a href="https://siamtbhuiyan.github.io" target="_blank" rel="noopener">Siam Tahsin Bhuiyan</a>.</p></footer>
+<script src="metrics.js"></script><script src="ui.js"></script><script src="t-class.js"></script><script src="t-seg.js"></script><script src="t-det.js"></script><script src="t-reg.js"></script><script src="t-sim.js"></script><script src="t-report.js"></script>
+<script>
+{
+  const tabs = { classification: 'class', segmentation: 'seg', detection: 'det', regression: 'reg', similarity: 'sim', check: 'report' }, up = new Set();
+  const open = id => { const p = PANELS[id]; if (!up.has(id)) { up.add(id); p.mount($('#in-' + id)); } else if (p.v) { p.draw(); p.trap?.size?.(); } };
+  const go = () => { const t = tabs[location.hash.slice(1)] ? location.hash.slice(1) : 'classification'; for (const k in tabs) { $('#p-' + k).hidden = k !== t; $(`nav a[href="#${k}"]`).setAttribute('aria-selected', k === t); } const a = $(`nav a[href="#${t}"]`); a.parentNode.scrollTo({ left: a.offsetLeft - 60, behavior: 'instant' }); if (t === 'classification') mode(cur); else open(tabs[t]); };
+  let cur = 'class'; const mode = m => { cur = m; press(document, 'mode', m); $('#in-class').hidden = m !== 'class'; $('#in-class3').hidden = m !== 'class3'; open(m); };
+  $('.mode').onclick = e => { if (e.target.dataset.v) mode(e.target.dataset.v); };
+  document.querySelector('nav').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); const y = scrollY; if (location.hash !== a.getAttribute('href')) location.hash = a.getAttribute('href'); scrollTo({ top: Math.min(y, document.querySelector('nav').offsetTop), behavior: 'instant' }); });
+  addEventListener('hashchange', go); go(); document.fonts?.ready.then(() => Object.values(PANELS).forEach(p => p.v && p.root?.offsetParent && p.draw()));
+}
+</script></body></html>
